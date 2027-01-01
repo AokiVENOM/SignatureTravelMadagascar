@@ -26,6 +26,8 @@ const site = {
 const destinations = [
   {
     slug: 'antananarivo',
+    lat: -18.879,
+    lng: 47.508,
     name: 'Antananarivo & Hauts-Plateaux',
     region: 'Centre',
     tone: 'highland',
@@ -43,6 +45,8 @@ const destinations = [
   },
   {
     slug: 'andasibe',
+    lat: -18.94,
+    lng: 48.42,
     name: 'Andasibe-Mantadia',
     region: 'Est',
     tone: 'rainforest',
@@ -60,6 +64,8 @@ const destinations = [
   },
   {
     slug: 'morondava',
+    lat: -20.287,
+    lng: 44.317,
     name: 'Morondava & Avenue des Baobabs',
     region: 'Ouest',
     tone: 'sunset',
@@ -77,6 +83,8 @@ const destinations = [
   },
   {
     slug: 'tsingy',
+    lat: -19.13,
+    lng: 44.82,
     name: 'Tsingy de Bemaraha',
     region: 'Ouest',
     tone: 'stone',
@@ -94,6 +102,8 @@ const destinations = [
   },
   {
     slug: 'isalo',
+    lat: -22.55,
+    lng: 45.36,
     name: 'Isalo & Grand Sud',
     region: 'Sud',
     tone: 'canyon',
@@ -111,6 +121,8 @@ const destinations = [
   },
   {
     slug: 'nosy-be',
+    lat: -13.31,
+    lng: 48.26,
     name: 'Nosy Be & îles du Nord',
     region: 'Nord',
     tone: 'ocean',
@@ -133,11 +145,435 @@ const getDestination = (slug) => destinations.find((d) => d.slug === slug)
 // Circuits proposés. Contenu d'exemple : remplace-les par vos vrais circuits (ou charge-les depuis l'API Symfony).
 // `price: null` affiche "Sur devis". Mets un nombre (en euros) pour afficher "À partir de ... €".
 
+// Régions affichées sur la carte de la page Destinations.
+// Photo de région : ajoute  image: 'images/ma-photo.jpg'  dans une région (sinon un dégradé s'affiche).
+// Les contours (poly) sont des tracés approximatifs [latitude, longitude] : ajuste-les si besoin.
+const regions = [
+  {
+    "id": "est",
+    "name": "Est de Madagascar",
+    "tone": "rainforest",
+    "dests": [
+      "andasibe"
+    ],
+    "summary": "Le versant des forêts humides : lémuriens et indris, cascades, canaux et longues plages bordées de cocotiers. Une région verte et pluvieuse, plus agréable d'avril à novembre.",
+    "poly": [
+      [
+        -15.6,
+        47.2
+      ],
+      [
+        -15.6,
+        48.9
+      ],
+      [
+        -15.4,
+        49.85
+      ],
+      [
+        -16.2,
+        49.8
+      ],
+      [
+        -17.0,
+        49.85
+      ],
+      [
+        -18.15,
+        49.5
+      ],
+      [
+        -19.9,
+        48.85
+      ],
+      [
+        -21.2,
+        48.4
+      ],
+      [
+        -22.2,
+        48.05
+      ],
+      [
+        -22.82,
+        47.85
+      ],
+      [
+        -22.3,
+        47.2
+      ],
+      [
+        -21.5,
+        47.6
+      ],
+      [
+        -20.0,
+        48.3
+      ],
+      [
+        -18.5,
+        48.3
+      ],
+      [
+        -17.3,
+        48.0
+      ],
+      [
+        -17.5,
+        46.9
+      ]
+    ]
+  },
+  {
+    "id": "hautes-terres",
+    "name": "Hautes Terres de Madagascar",
+    "tone": "highland",
+    "dests": [
+      "antananarivo"
+    ],
+    "summary": "Le cœur de l'île : la capitale Antananarivo, ses collines, ses marchés et ses palais, puis les rizières en terrasses et les villages de briques. Un climat tempéré, frais le soir.",
+    "poly": [
+      [
+        -17.5,
+        46.9
+      ],
+      [
+        -17.3,
+        48.0
+      ],
+      [
+        -18.5,
+        48.3
+      ],
+      [
+        -20.0,
+        48.3
+      ],
+      [
+        -21.5,
+        47.6
+      ],
+      [
+        -22.3,
+        47.2
+      ],
+      [
+        -22.3,
+        45.0
+      ],
+      [
+        -21.0,
+        45.5
+      ],
+      [
+        -19.5,
+        46.0
+      ]
+    ]
+  },
+  {
+    "id": "nord",
+    "name": "Nord de Madagascar",
+    "tone": "ocean",
+    "dests": [],
+    "summary": "Montagne d'Ambre, Tsingy rouges, baies de la mer d'Émeraude et côte de la vanille : un Nord plus sauvage et plus chaud, souvent combiné avec Nosy Be.",
+    "poly": [
+      [
+        -11.95,
+        49.27
+      ],
+      [
+        -13.0,
+        49.9
+      ],
+      [
+        -14.3,
+        50.2
+      ],
+      [
+        -15.4,
+        49.85
+      ],
+      [
+        -15.6,
+        48.9
+      ],
+      [
+        -15.6,
+        46.2
+      ],
+      [
+        -15.2,
+        47.2
+      ],
+      [
+        -14.63,
+        47.76
+      ],
+      [
+        -13.68,
+        48.45
+      ],
+      [
+        -12.6,
+        48.8
+      ],
+      [
+        -12.27,
+        49.1
+      ]
+    ]
+  },
+  {
+    "id": "nosy-be",
+    "name": "Nosy Be",
+    "tone": "ocean",
+    "dests": [
+      "nosy-be"
+    ],
+    "summary": "L'île aux parfums : plages, snorkeling, ylang-ylang et marchés colorés, avec des îlots à portée de bateau. La saison sèche, d'avril à décembre, est la plus agréable.",
+    "poly": [
+      [
+        -13.32,
+        48.4
+      ],
+      [
+        -13.246,
+        48.387
+      ],
+      [
+        -13.187,
+        48.351
+      ],
+      [
+        -13.154,
+        48.299
+      ],
+      [
+        -13.154,
+        48.241
+      ],
+      [
+        -13.187,
+        48.189
+      ],
+      [
+        -13.246,
+        48.153
+      ],
+      [
+        -13.32,
+        48.14
+      ],
+      [
+        -13.394,
+        48.153
+      ],
+      [
+        -13.453,
+        48.189
+      ],
+      [
+        -13.486,
+        48.241
+      ],
+      [
+        -13.486,
+        48.299
+      ],
+      [
+        -13.453,
+        48.351
+      ],
+      [
+        -13.394,
+        48.387
+      ]
+    ]
+  },
+  {
+    "id": "ouest",
+    "name": "Ouest de Madagascar",
+    "tone": "sunset",
+    "dests": [
+      "morondava",
+      "tsingy"
+    ],
+    "summary": "Les baobabs géants au coucher du soleil, les Tsingy de Bemaraha et la descente du fleuve en pirogue : une région sèche et spectaculaire, idéale d'avril à novembre.",
+    "poly": [
+      [
+        -15.6,
+        46.2
+      ],
+      [
+        -15.6,
+        47.2
+      ],
+      [
+        -17.5,
+        46.9
+      ],
+      [
+        -19.5,
+        46.0
+      ],
+      [
+        -21.0,
+        45.5
+      ],
+      [
+        -22.3,
+        45.0
+      ],
+      [
+        -22.3,
+        43.35
+      ],
+      [
+        -21.75,
+        43.37
+      ],
+      [
+        -20.29,
+        44.28
+      ],
+      [
+        -19.0,
+        44.0
+      ],
+      [
+        -18.06,
+        44.02
+      ],
+      [
+        -16.9,
+        44.2
+      ],
+      [
+        -16.0,
+        45.4
+      ]
+    ]
+  },
+  {
+    "id": "sud",
+    "name": "Sud de Madagascar",
+    "tone": "canyon",
+    "dests": [
+      "isalo"
+    ],
+    "summary": "Canyons de grès, piscines naturelles et plateaux de l'Isalo, puis les plages de la côte sud-ouest et la forêt d'épineux. Une région sèche, à visiter d'avril à octobre.",
+    "poly": [
+      [
+        -22.3,
+        43.35
+      ],
+      [
+        -22.3,
+        47.2
+      ],
+      [
+        -22.82,
+        47.85
+      ],
+      [
+        -23.6,
+        47.6
+      ],
+      [
+        -24.6,
+        47.2
+      ],
+      [
+        -25.03,
+        46.99
+      ],
+      [
+        -25.4,
+        45.6
+      ],
+      [
+        -25.6,
+        45.13
+      ],
+      [
+        -25.2,
+        44.3
+      ],
+      [
+        -24.5,
+        43.75
+      ],
+      [
+        -23.35,
+        43.67
+      ]
+    ]
+  }
+]
+
+// Questions fréquentes affichées en bas de la page Destinations (textes généraux à adapter).
+const destinationsFaq = [
+  {
+    "q": "Quel est le meilleur circuit pour découvrir Madagascar ?",
+    "a": "Cela dépend de votre durée et de vos envies. Avec deux semaines, la route nationale 7 ou l'Ouest (Avenue des Baobabs, Tsingy de Bemaraha) donnent un bel aperçu des paysages, de la faune et des rencontres. Avec une semaine, on peut combiner Antananarivo et la forêt d'Andasibe, ou choisir Nosy Be pour la mer. Chaque circuit est une base que nous adaptons à vous."
+  },
+  {
+    "q": "Où aller pendant des vacances en famille à Madagascar ?",
+    "a": "Andasibe pour voir des lémuriens sans longs trajets, Nosy Be pour les plages et le snorkeling, ou l'Avenue des Baobabs pour un coucher de soleil inoubliable. Avec de jeunes enfants, nous limitons les longues étapes sur piste et prévoyons des pauses régulières."
+  },
+  {
+    "q": "Quels sites naturels et parcs nationaux visiter absolument ?",
+    "a": "Parmi les incontournables : Andasibe-Mantadia (lémuriens et forêt humide), les Tsingy de Bemaraha, le massif de l'Isalo, l'Avenue des Baobabs près de Morondava et la Montagne d'Ambre dans le Nord. Nous les associons selon votre rythme et la saison."
+  },
+  {
+    "q": "Peut-on faire un autotour à Madagascar ?",
+    "a": "C'est possible sur certains axes, mais les distances sont longues et l'état des routes varie beaucoup selon les régions et la saison. Pour voyager l'esprit tranquille, nous recommandons un chauffeur-guide local, qui connaît les routes, les étapes et les bonnes adresses."
+  },
+  {
+    "q": "Quelle est la meilleure période pour observer la faune malgache ?",
+    "a": "Les lémuriens s'observent toute l'année. La saison sèche, d'avril à novembre, rend toutefois les sentiers plus praticables et les journées plus claires. Selon les régions et les espèces, la meilleure période change : dites-nous ce que vous aimeriez voir."
+  },
+  {
+    "q": "Quel budget prévoir pour aller à Madagascar ?",
+    "a": "Le budget dépend de la durée, du confort, du nombre de voyageurs et des transports (notamment les vols intérieurs). Indiquez-nous une fourchette dans votre demande : nous vous proposons un itinéraire et un devis détaillé adaptés, sans engagement."
+  },
+  {
+    "q": "Comment aller à Madagascar ?",
+    "a": "On arrive généralement en avion à Antananarivo (aéroport d'Ivato), avec des vols directs ou avec escale selon votre ville de départ et la saison. Nosy Be dispose aussi d'un aéroport. Nous pouvons vous conseiller sur les vols intérieurs à prévoir dans l'itinéraire."
+  },
+  {
+    "q": "Faut-il un visa / passeport pour partir à Madagascar ?",
+    "a": "La plupart des voyageurs ont besoin d'un visa, qui s'obtient en général à l'arrivée ou en ligne selon la nationalité. Le passeport doit être valable plusieurs mois après le retour. Les règles évoluent : vérifiez-les auprès de l'ambassade ou du site officiel avant de réserver."
+  },
+  {
+    "q": "Quels vaccins pour Madagascar ?",
+    "a": "Consultez votre médecin ou un centre de vaccination au moins un mois avant le départ : les recommandations dépendent de votre profil et des régions visitées. Un traitement contre le paludisme est souvent conseillé."
+  },
+  {
+    "q": "Sécurité à Madagascar : comment partir l'esprit tranquille ?",
+    "a": "La grande majorité des voyages se passe sans problème. Nous appliquons les précautions habituelles : voyager avec un guide local, éviter de montrer des objets de valeur et de marcher seul(e) de nuit en ville. Consultez aussi les conseils aux voyageurs de votre pays avant le départ."
+  }
+]
+
+const themes = [
+  { id: 'favoris', label: 'Nos favoris' },
+  { id: 'famille', label: 'Famille avec enfants' },
+  { id: 'rando', label: 'Rando et Trek' },
+  { id: 'nature', label: 'Nature' },
+  { id: 'noces', label: 'Voyage de noces' },
+  { id: 'groupe', label: 'Rejoindre un groupe' },
+  { id: 'iles', label: 'Îles' },
+  { id: 'plongee', label: 'Plongée et snorkeling' },
+  { id: 'plage', label: 'Plage paradisiaque' },
+]
+// Chaque circuit a une liste "themes" (ids ci-dessus). "favoris" = circuit mis en avant.
 const categories = ['Faune & flore', 'Randonnée', 'Culture', 'Plages & îles', 'Aventure']
 
 const circuits = [
   {
     id: 'baobabs-tsingy',
+    themes: ['favoris', 'nature', 'rando', 'groupe'],
     title: 'Baobabs & Tsingy de Bemaraha',
     category: 'Aventure',
     days: 9,
@@ -165,6 +601,7 @@ const circuits = [
   },
   {
     id: 'andasibe-express',
+    themes: ['famille', 'nature'],
     title: 'Andasibe express',
     category: 'Faune & flore',
     days: 3,
@@ -184,6 +621,7 @@ const circuits = [
   },
   {
     id: 'route-nationale-7',
+    themes: ['favoris', 'nature', 'groupe'],
     title: 'Route Nationale 7, des Hauts-Plateaux au Sud',
     category: 'Culture',
     days: 10,
@@ -205,6 +643,7 @@ const circuits = [
   },
   {
     id: 'isalo-trek',
+    themes: ['favoris', 'rando', 'nature'],
     title: "Trek dans le massif de l'Isalo",
     category: 'Randonnée',
     days: 4,
@@ -225,6 +664,7 @@ const circuits = [
   },
   {
     id: 'nosy-be-iles',
+    themes: ['favoris', 'iles', 'plage', 'plongee', 'noces', 'famille'],
     title: 'Nosy Be et îles du Nord',
     category: 'Plages & îles',
     days: 6,
@@ -245,6 +685,7 @@ const circuits = [
   },
   {
     id: 'grand-tour',
+    themes: ['nature', 'rando', 'groupe', 'famille'],
     title: 'Grand tour de Madagascar',
     category: 'Aventure',
     days: 15,
@@ -370,5 +811,5 @@ const gallery = [
   { id: 6, caption: 'Hauts-Plateaux', tone: 'highland', ratio: '1/1', src: '' },
 ]
 
-window.STM = { site, destinations, getDestination, categories, circuits, getCircuit, circuitsForDestination, practicalInfo, quickFaq, values, howItWorks, posts, gallery };
+window.STM = { site, destinations, getDestination, destinationsFaq, regions, themes, categories, circuits, getCircuit, circuitsForDestination, practicalInfo, quickFaq, values, howItWorks, posts, gallery };
 })();

@@ -344,7 +344,141 @@
 
   pages.destinations = function () {
     $('#destinations-list').innerHTML = STM.destinations.map(destinationCard).join('');
+    $('#destinations-faq').innerHTML = accordion(STM.destinationsFaq).replace('class="accordion"', 'class="accordion accordion--lines"');
+    initDestinationsMap();
   };
+
+  // Carte interactive : Leaflet + fond OpenStreetMap (gratuit, sans clé d'API).
+  // Leaflet est chargé depuis un CDN uniquement sur cette page.
+  var LEAFLET_URL = 'https://unpkg.com/leaflet@1.9.4/dist/';
+
+  function loadLeaflet(callback, onError) {
+    if (window.L) { callback(); return; }
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = LEAFLET_URL + 'leaflet.css';
+    document.head.appendChild(css);
+    var js = document.createElement('script');
+    js.src = LEAFLET_URL + 'leaflet.js';
+    js.onload = callback;
+    js.onerror = onError;
+    document.head.appendChild(js);
+  }
+
+  function initDestinationsMap() {
+    var canvas = $('#map-canvas');
+    var list = $('#map-list');
+    var panel = $('#map-panel');
+    var explorer = $('#destinations-map');
+    if (!canvas || !list || !panel) return;
+
+    list.innerHTML = STM.regions.map(function (r) {
+      return '<li><button type="button" data-region="' + esc(r.id) + '">' + esc(r.name) + '</button></li>';
+    }).join('');
+
+    loadLeaflet(function () {
+      var L = window.L;
+      var home = { center: [-19.4, 46.7], zoom: 5 };
+      var map = L.map(canvas, { scrollWheelZoom: false }).setView(home.center, home.zoom);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(map);
+
+      var outline = null; // contour de la région sélectionnée
+      var markers = {};   // repères des destinations, par slug
+
+      function setActive(regionId) {
+        $$('button[data-region]', list).forEach(function (b) { b.classList.toggle('is-active', b.dataset.region === regionId); });
+      }
+      function clearOutline() {
+        map.closePopup();
+        if (outline) { map.removeLayer(outline); outline = null; }
+      }
+      // Le panneau change la largeur de la carte : Leaflet doit recalculer sa taille
+      function openPanel(html) {
+        panel.innerHTML = '<button type="button" class="map-panel__close" aria-label="Fermer">&times;</button>' + html;
+        panel.hidden = false;
+        explorer.classList.add('map-explorer--panel');
+        map.invalidateSize();
+      }
+      function closePanel() {
+        panel.hidden = true;
+        panel.innerHTML = '';
+        explorer.classList.remove('map-explorer--panel');
+        setActive(null);
+        clearOutline();
+        map.invalidateSize();
+      }
+      function showOutline(region) {
+        clearOutline();
+        outline = L.polygon(region.poly, { color: '#1f4a2c', weight: 3, fillColor: '#3f8a55', fillOpacity: 0.12 }).addTo(map);
+        map.flyToBounds(outline.getBounds(), { padding: [30, 30], maxZoom: 9, duration: 1 });
+      }
+
+      function showRegion(id) {
+        var region = STM.regions.filter(function (r) { return r.id === id; })[0];
+        if (!region) return;
+        setActive(id);
+        showOutline(region);
+        var places = region.dests.map(STM.getDestination).filter(Boolean);
+        openPanel(
+          cover(region.image, region.tone, region.name, '16 / 9') +
+          '<div class="map-panel__body"><h3>' + esc(region.name) + '</h3><p>' + esc(region.summary) + '</p>' +
+          (places.length
+            ? '<p class="map-panel__label">À découvrir</p><ul class="map-panel__places">' + places.map(function (d) {
+                return '<li><button type="button" data-dest="' + esc(d.slug) + '">' + esc(d.name) + '</button></li>';
+              }).join('') + '</ul>'
+            : '') +
+          '<a class="map-panel__link" href="devis.html?destination=' + encodeURIComponent(region.id) + '">Demander un devis pour cette région</a></div>'
+        );
+      }
+
+      function showDestination(slug) {
+        var d = STM.getDestination(slug);
+        if (!d) return;
+        var region = STM.regions.filter(function (r) { return r.dests.indexOf(slug) !== -1; })[0];
+        if (region) { setActive(region.id); showOutline(region); }
+        if (markers[slug]) markers[slug].openPopup();
+        openPanel(
+          cover(d.image, d.tone, d.name, '16 / 9') +
+          '<div class="map-panel__body"><h3>' + esc(d.name) + '</h3>' +
+          '<p class="map-panel__label">' + esc(d.region) + '</p><p>' + esc(d.intro) + '</p>' +
+          '<p><strong>Meilleure période :</strong> ' + esc(d.bestSeason) + '</p>' +
+          '<a class="map-panel__link" href="destination.html?slug=' + encodeURIComponent(d.slug) + '">Découvrir cette destination</a></div>'
+        );
+      }
+
+      // Un repère par destination : bulle (popup) au clic + résumé dans le panneau
+      STM.destinations.forEach(function (d) {
+        var icon = L.divIcon({ className: 'map-pin', html: '<span></span>', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] });
+        markers[d.slug] = L.marker([d.lat, d.lng], { icon: icon, title: d.name })
+          .addTo(map)
+          .bindPopup('<strong>' + esc(d.name) + '</strong><br>' + esc(d.region) +
+            '<br><a href="destination.html?slug=' + encodeURIComponent(d.slug) + '">Découvrir</a>')
+          .on('click', function () { showDestination(d.slug); });
+      });
+
+      list.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-region]');
+        if (b) showRegion(b.dataset.region);
+      });
+      panel.addEventListener('click', function (e) {
+        if (e.target.closest('.map-panel__close')) { closePanel(); map.flyTo(home.center, home.zoom, { duration: 1 }); return; }
+        var b = e.target.closest('button[data-dest]');
+        if (b) showDestination(b.dataset.dest);
+      });
+      $('#map-reset').addEventListener('click', function () {
+        closePanel();
+        map.flyTo(home.center, home.zoom, { duration: 1 });
+      });
+    }, function () {
+      canvas.innerHTML = '<p class="map-explorer__error">La carte n\'a pas pu se charger. Utilisez les cartes de destinations ci-dessus.</p>';
+      list.innerHTML = STM.destinations.map(function (d) {
+        return '<li><a href="destination.html?slug=' + encodeURIComponent(d.slug) + '">' + esc(d.name) + '<small>' + esc(d.region) + '</small></a></li>';
+      }).join('');
+    });
+  }
 
   pages.destination = function () {
     var slug = new URLSearchParams(location.search).get('slug');
@@ -377,26 +511,41 @@
       ctaBand();
   };
 
+  // Icônes des thèmes (SVG simples, trait arrondi)
+  var THEME_ICONS = {
+    favoris: '<polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>',
+    famille: '<circle cx="9" cy="7" r="3"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><circle cx="18" cy="11" r="2"/><path d="M21 21v-1a3 3 0 0 0-3-3"/>',
+    rando: '<circle cx="13" cy="4" r="1.6"/><path d="M12 8l-2 7 4 3v4M10 15l-3 6M12 8l4 3h3"/>',
+    nature: '<path d="M12 22V12"/><path d="M12 12c-4 0-7-3-7-7 4 0 7 3 7 7z"/><path d="M12 15c3 0 6-2 6-6-3 0-6 2-6 6z"/>',
+    noces: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
+    groupe: '<circle cx="12" cy="8" r="3"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><path d="M7 20v-2a5 5 0 0 1 10 0v2"/>',
+    iles: '<path d="M12 14V8M12 8c-3-3-6-1-7 1M12 8c3-3 6-1 7 1"/><path d="M2 20c2-2 4-2 6 0s4 2 6 0 4-2 8 0"/>',
+    plongee: '<path d="M2 12c3-5 9-6 14-2l4-3v10l-4-3c-5 4-11 3-14-2z"/><circle cx="7.5" cy="11" r=".6"/>',
+    plage: '<path d="M3 13a9 9 0 0 1 18 0z"/><path d="M12 13v8M9 21h6"/>',
+  };
+
   pages.circuits = function () {
-    var chips = $('#circuit-filters');
+    var filters = $('#circuit-filters');
     var list = $('#circuits-list');
-    var current = 'Tous';
+    var current = 'favoris';
 
     function draw() {
-      var visible = current === 'Tous' ? STM.circuits : STM.circuits.filter(function (c) { return c.category === current; });
+      var visible = STM.circuits.filter(function (c) { return c.themes.indexOf(current) !== -1; });
       list.innerHTML = visible.length
         ? visible.map(circuitCard).join('')
         : '<p class="prose" style="text-align:center;grid-column:1/-1">Aucun circuit dans cette catégorie pour le moment. Demandez-nous un voyage sur mesure.</p>';
-      $$('.chip', chips).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.category === current)); });
+      $$('.theme', filters).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.theme === current)); });
     }
 
-    chips.innerHTML = ['Tous'].concat(STM.categories).map(function (c) {
-      return '<button type="button" class="chip" data-category="' + esc(c) + '" aria-pressed="false">' + esc(c) + '</button>';
+    filters.innerHTML = STM.themes.map(function (t) {
+      return '<button type="button" class="theme" data-theme="' + t.id + '" aria-pressed="false">' +
+        '<span class="theme__icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        THEME_ICONS[t.id] + '</svg></span><span class="theme__label">' + esc(t.label) + '</span></button>';
     }).join('');
-    chips.addEventListener('click', function (e) {
-      var b = e.target.closest('.chip');
+    filters.addEventListener('click', function (e) {
+      var b = e.target.closest('.theme');
       if (!b) return;
-      current = b.dataset.category;
+      current = b.dataset.theme;
       draw();
     });
     draw();

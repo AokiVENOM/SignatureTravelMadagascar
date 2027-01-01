@@ -21,6 +21,32 @@
   <p class="page-header__subtitle">Chaque région a son paysage, sa faune et sa meilleure saison. Choisissez celle qui vous fait rêver.</p>
 </div></section>
 <section class="section container"><div class="cards-grid" id="destinations-list"></div></section>
+
+<section class="section container">
+  <header class="section-title">
+    <h2 class="section-title__title">Parcourez toute l'île, ou seulement une région</h2>
+    <p class="section-title__subtitle">Choisissez une région dans la liste, ou touchez un lieu sur la carte, pour en voir le résumé.</p>
+  </header>
+  <div class="map-explorer" id="destinations-map">
+    <aside class="map-explorer__side">
+      <h3>Nos régions recommandées</h3>
+      <ul id="map-list"></ul>
+      <button type="button" class="map-explorer__reset" id="map-reset">Voir toute l'île</button>
+    </aside>
+    <div class="map-explorer__panel" id="map-panel" hidden></div>
+    <div class="map-explorer__map" id="map-canvas" role="region" aria-label="Carte des destinations"></div>
+  </div>
+</section>
+
+<section class="section section--tint">
+  <div class="container">
+    <header class="section-title">
+      <h2 class="section-title__title">Voyager à Madagascar : vos questions, nos réponses</h2>
+    </header>
+    <div id="destinations-faq"></div>
+  </div>
+</section>
+
 <section class="cta"><div class="container cta__inner">
   <div class="cta__text"><h2 class="cta__title">Un projet de voyage à Madagascar ?</h2>
   <p>Parlez-nous de vos envies : nous composons un itinéraire sur mesure et vous envoyons un devis.</p></div>
