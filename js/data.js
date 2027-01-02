@@ -31,7 +31,7 @@ const destinations = [
     name: 'Antananarivo & Hauts-Plateaux',
     region: 'Centre',
     tone: 'highland',
-    image: '',
+    image: 'images/DestinationMada/Antananarivo&Haut-plateaux.jpg',
     intro:
       "La capitale perchée sur ses collines, ses marchés et ses palais, puis les rizières en terrasses et les villages de briques des Hauts-Plateaux.",
     highlights: [
@@ -50,7 +50,7 @@ const destinations = [
     name: 'Andasibe-Mantadia',
     region: 'Est',
     tone: 'rainforest',
-    image: '',
+    image: 'images/DestinationMada/Andasibe-Mantadia.jpg',
     intro:
       "Une forêt humide à quelques heures de route de la capitale, célèbre pour l'indri, le plus grand des lémuriens, dont le chant s'entend à des kilomètres.",
     highlights: [
@@ -69,7 +69,7 @@ const destinations = [
     name: 'Morondava & Avenue des Baobabs',
     region: 'Ouest',
     tone: 'sunset',
-    image: '',
+    image: 'images/DestinationMada/Morondava&AvenueDesBaobabs.jpg',
     intro:
       "Les baobabs géants au coucher du soleil, la forêt sèche de Kirindy et le charme tranquille de la côte ouest.",
     highlights: [
@@ -88,7 +88,7 @@ const destinations = [
     name: 'Tsingy de Bemaraha',
     region: 'Ouest',
     tone: 'stone',
-    image: '',
+    image: 'images/DestinationMada/TsingyDeBemaraha.jpg',
     intro:
       "Une forêt de pierre calcaire classée à l'UNESCO, à explorer par passerelles, ponts suspendus et via ferrata.",
     highlights: [
@@ -107,7 +107,7 @@ const destinations = [
     name: 'Isalo & Grand Sud',
     region: 'Sud',
     tone: 'canyon',
-    image: '',
+    image: 'images/DestinationMada/Isalo&GrandSud.jpg',
     intro:
       "Canyons de grès, piscines naturelles, plateaux et couchers de soleil spectaculaires, jusqu'aux plages du sud-ouest.",
     highlights: [
@@ -126,7 +126,7 @@ const destinations = [
     name: 'Nosy Be & îles du Nord',
     region: 'Nord',
     tone: 'ocean',
-    image: '',
+    image: 'images/DestinationMada/NosyBe&IleDuNord.jpg',
     intro:
       "L'île aux parfums et ses îlots : plages, snorkeling, ylang-ylang et marchés colorés.",
     highlights: [
@@ -580,7 +580,7 @@ const circuits = [
     difficulty: 'Modéré',
     season: 'Avr - Nov',
     tone: 'sunset',
-    image: '',
+    image: 'images/CircuitMada/Baobab&Tsingy.jpeg',
     price: null,
     destinations: ['morondava', 'tsingy'],
     summary:
@@ -608,7 +608,7 @@ const circuits = [
     difficulty: 'Facile',
     season: "Toute l'année",
     tone: 'rainforest',
-    image: '',
+    image: 'images/CircuitMada/AndasibeExpress.jpg',
     price: null,
     destinations: ['andasibe'],
     summary: "Un week-end prolongé en forêt humide pour rencontrer l'indri et les caméléons, sans quitter la région de la capitale.",
@@ -628,7 +628,7 @@ const circuits = [
     difficulty: 'Modéré',
     season: 'Avr - Oct',
     tone: 'highland',
-    image: '',
+    image: 'images/CircuitMada/RN7.jpeg',
     price: null,
     destinations: ['antananarivo', 'isalo'],
     summary: "La route mythique du pays : villes, marchés, rizières, montagnes et canyons, jusqu'au lagon de Tuléar.",
@@ -650,7 +650,7 @@ const circuits = [
     difficulty: 'Modéré',
     season: 'Mai - Oct',
     tone: 'canyon',
-    image: '',
+    image: 'images/CircuitMada/MassifDIsalo.jpg',
     price: null,
     destinations: ['isalo'],
     summary: "Quatre jours de marche entre canyons, plateaux et piscines naturelles, avec bivouac sous les étoiles.",
@@ -671,7 +671,7 @@ const circuits = [
     difficulty: 'Facile',
     season: 'Avr - Déc',
     tone: 'ocean',
-    image: '',
+    image: 'images/CircuitMada/NosyBe&IleDuNord2.jpg',
     price: null,
     destinations: ['nosy-be'],
     summary: "Plages, snorkeling et îlots paradisiaques : le voyage détente après un circuit sur le continent.",
@@ -692,7 +692,7 @@ const circuits = [
     difficulty: 'Modéré',
     season: 'Avr - Nov',
     tone: 'stone',
-    image: '',
+    image: 'images/CircuitMada/GrandTourDeMadagascar.jpeg',
     price: null,
     destinations: ['antananarivo', 'andasibe', 'morondava', 'isalo'],
     summary: "Forêt humide, baobabs, canyons et plages : l'essentiel de l'île en quinze jours, avec un rythme adapté à vos envies.",
