@@ -158,17 +158,18 @@
 
   var NAV_LINKS = [
     { label: 'Accueil', href: 'index.html' },
-    { label: 'À propos', href: 'a-propos.html' },
-    { label: 'Destinations', href: 'destinations.html', also: ['destination.html'] },
-    { label: 'Circuits', href: 'circuits.html', also: ['circuit.html'] },
     {
-      label: 'Ressources',
+      label: 'À propos',
+      href: 'a-propos.html',
       children: [
+        { label: 'À propos', href: 'a-propos.html' },
         { label: 'Infos pratiques', href: 'infos-pratiques.html' },
         { label: 'Actualités', href: 'actualites.html' },
         { label: 'Galerie', href: 'galerie.html' },
       ],
     },
+    { label: 'Destinations', href: 'destinations.html', also: ['destination.html'] },
+    { label: 'Circuits', href: 'circuits.html', also: ['circuit.html'] },
     { label: 'Contact', href: 'contact.html' },
   ];
 
@@ -190,6 +191,20 @@
       '</ul></div>';
   }
 
+  function searchMenuHtml() {
+    return '<div class="navbar__searchwrap">' +
+      '<button type="button" class="navbar__search" aria-label="Barre de recherche" aria-haspopup="true" aria-expanded="false" data-search-toggle>' +
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button>' +
+      '<div class="navbar__searchpanel" data-search-panel hidden>' +
+      '<form class="navbar__searchform" data-search-form role="search">' +
+      '<label class="visually-hidden" for="site-search">Rechercher sur le site</label>' +
+      '<input id="site-search" class="navbar__searchinput" type="search" name="q" placeholder="Rechercher..." autocomplete="off" data-search-input>' +
+      '<button type="submit" class="navbar__searchsubmit" aria-label="Lancer la recherche">' +
+      '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button>' +
+      '</form><div class="navbar__searchresults" data-search-results><p>Recherchez une destination, un circuit ou une page.</p></div>' +
+      '</div></div>';
+  }
+
   function renderNavbar() {
     var page = currentPage();
     var items = NAV_LINKS.map(function (item) {
@@ -198,9 +213,11 @@
         return '<li class="navbar__item"><a href="' + item.href + '" class="navbar__link' + (active ? ' active' : '') + '"' +
           (active ? ' aria-current="page"' : '') + '>' + item.label + '</a></li>';
       }
+      var childActive = item.children.some(function (c) { return c.href === page; });
       return (
         '<li class="navbar__item">' +
-        '<button type="button" class="navbar__link navbar__link--button" aria-expanded="false" aria-haspopup="true" data-dropdown-toggle>' +
+        '<button type="button" class="navbar__link navbar__link--button' + (childActive ? ' active' : '') + '" aria-expanded="false" aria-haspopup="true" data-dropdown-toggle' +
+        (childActive ? ' aria-current="page"' : '') + '>' +
         item.label + '<span class="navbar__caret" aria-hidden="true"></span></button>' +
         '<ul class="navbar__dropdown" hidden>' +
         item.children.map(function (c) {
@@ -218,6 +235,7 @@
       '<span class="navbar__logo-text"><strong>Signature Travel</strong><small>Madagascar</small></span></a>' +
       '<ul class="navbar__links">' + items + '</ul>' +
       '<div class="navbar__actions">' +
+      searchMenuHtml() +
       langMenuHtml() +
       button({ href: 'devis.html', variant: 'accent', size: 'sm', className: 'navbar__cta', label: 'Demander un devis' }) +
       '<button type="button" class="navbar__burger" aria-expanded="false" aria-label="Ouvrir le menu" data-burger><span></span><span></span><span></span></button>' +
@@ -240,6 +258,7 @@
       nav.classList.toggle('navbar--open', open);
       links.classList.toggle('navbar__links--open', open);
       burger.setAttribute('aria-expanded', String(open));
+      document.body.classList.toggle('menu-open', open);
     }
 
     // Verre léger en haut de page, plus opaque après un peu de scroll
@@ -252,7 +271,12 @@
       setDropdown(dropdown.hidden);
     });
     burger.addEventListener('click', function () { setMenu(!links.classList.contains('navbar__links--open')); });
-    document.addEventListener('click', function (e) { if (!nav.contains(e.target)) setDropdown(false); });
+    document.addEventListener('click', function (e) {
+      if (!nav.contains(e.target)) {
+        setDropdown(false);
+        setMenu(false);
+      }
+    });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { setDropdown(false); setMenu(false); }
     });
@@ -276,6 +300,99 @@
     });
     document.addEventListener('click', function (e) { if (!langMenu.contains(e.target) && e.target !== lang) setLangMenu(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setLangMenu(false); });
+
+    var searchToggle = $('[data-search-toggle]');
+    var searchPanel = $('[data-search-panel]');
+    var searchForm = $('[data-search-form]');
+    var searchInput = $('[data-search-input]');
+    var searchResults = $('[data-search-results]');
+
+    function setSearch(open) {
+      searchPanel.hidden = !open;
+      searchToggle.setAttribute('aria-expanded', String(open));
+      document.body.classList.toggle('search-open', open);
+      if (open) setTimeout(function () { searchInput.focus(); }, 0);
+    }
+
+    function normalizeText(value) {
+      return String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    }
+
+    function searchEntries() {
+      var entries = [
+        { title: 'Accueil', text: site.tagline + ' Signature Travel Madagascar', href: 'index.html', type: 'Page' },
+        { title: 'À propos', text: 'Notre approche valeurs guides locaux voyage responsable', href: 'a-propos.html', type: 'Page' },
+        { title: 'Destinations', text: 'Régions paysages Madagascar', href: 'destinations.html', type: 'Page' },
+        { title: 'Circuits', text: 'Voyages itinéraires circuits sur mesure', href: 'circuits.html', type: 'Page' },
+        { title: 'Infos pratiques', text: 'Visa saison santé valise formalités', href: 'infos-pratiques.html', type: 'Ressource' },
+        { title: 'Actualités', text: 'Conseils nouvelles idées de voyage', href: 'actualites.html', type: 'Ressource' },
+        { title: 'Galerie', text: 'Photos paysages rencontres Madagascar', href: 'galerie.html', type: 'Ressource' },
+        { title: 'Demander un devis', text: 'Voyage sur mesure itinéraire dates budget', href: 'devis.html', type: 'Devis' },
+        { title: 'Contact', text: 'WhatsApp téléphone email adresse', href: 'contact.html', type: 'Page' },
+      ];
+      STM.destinations.forEach(function (d) {
+        entries.push({
+          title: d.name,
+          text: d.region + ' ' + d.intro + ' ' + d.highlights.join(' ') + ' ' + d.bestSeason,
+          href: 'destination.html?slug=' + encodeURIComponent(d.slug),
+          type: 'Destination',
+        });
+      });
+      STM.circuits.forEach(function (c) {
+        entries.push({
+          title: c.title,
+          text: c.category + ' ' + c.days + ' jours ' + c.highlights.join(' ') +
+            ' ' + c.steps.map(function (step) { return step.title + ' ' + step.text; }).join(' '),
+          href: 'circuit.html?id=' + encodeURIComponent(c.id),
+          type: 'Circuit',
+        });
+      });
+      if (STM.posts) STM.posts.forEach(function (post) {
+        entries.push({ title: post.title, text: post.tag + ' ' + post.excerpt, href: 'actualites.html', type: 'Actualité' });
+      });
+      return entries;
+    }
+
+    function runSearch(query) {
+      var normalized = normalizeText(query).trim();
+      if (normalized.length < 2) {
+        searchResults.innerHTML = '<p>Entrez au moins deux caractères.</p>';
+        return;
+      }
+      var terms = normalized.split(/\s+/).filter(Boolean);
+      var matches = searchEntries().filter(function (entry) {
+        var haystack = normalizeText(entry.title + ' ' + entry.text);
+        return terms.every(function (term) { return haystack.indexOf(term) !== -1; });
+      }).slice(0, 8);
+
+      searchResults.innerHTML = matches.length
+        ? matches.map(function (entry) {
+            return '<a class="navbar__searchresult" href="' + esc(entry.href) + '">' +
+              '<span>' + esc(entry.type) + '</span><strong>' + esc(entry.title) + '</strong></a>';
+          }).join('')
+        : '<p>Aucun résultat pour « ' + esc(query) + ' ».</p>';
+    }
+
+    searchToggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setSearch(searchPanel.hidden);
+    });
+    searchInput.addEventListener('input', function () { runSearch(searchInput.value); });
+    searchForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      runSearch(searchInput.value);
+      var first = $('.navbar__searchresult', searchResults);
+      if (first) location.href = first.getAttribute('href');
+    });
+    document.addEventListener('click', function (e) {
+      if (!searchPanel.contains(e.target) && !searchToggle.contains(e.target)) setSearch(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') setSearch(false);
+    });
   }
 
   function renderFooter() {
@@ -514,6 +631,33 @@
     });
   }
 
+  function initDestinationMap(destination) {
+    var canvas = $('#destination-map');
+    if (!canvas) return;
+
+    loadLeaflet(function () {
+      var L = window.L;
+      var map = L.map(canvas, { scrollWheelZoom: false }).setView([destination.lat, destination.lng], 8);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(map);
+
+      var icon = L.divIcon({
+        className: 'map-pin',
+        html: '<span></span>',
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+        popupAnchor: [0, -14],
+      });
+      L.marker([destination.lat, destination.lng], { icon: icon, title: destination.name })
+        .addTo(map)
+        .bindPopup('<strong>' + esc(destination.name) + '</strong><br>' + esc(destination.region));
+    }, function () {
+      canvas.innerHTML = '<p class="map-explorer__error">La carte n\'a pas pu se charger.</p>';
+    });
+  }
+
   pages.destination = function () {
     var slug = new URLSearchParams(location.search).get('slug');
     var d = STM.getDestination(slug);
@@ -538,11 +682,18 @@
       '<p class="prose">Nous composons un itinéraire adapté à vos dates et à votre rythme.</p>' +
       button({ href: 'devis.html?destination=' + encodeURIComponent(d.slug), variant: 'accent', label: 'Demander un devis' }) +
       '</aside></div></section>' +
+      '<section class="section section--tint"><div class="container"><div class="detail-block"><h2>Localisation</h2>' +
+      '<div class="destination-map" id="destination-map" role="region" aria-label="Carte de ' + esc(d.name) + '"></div>' +
+      '<div class="destination-map__links">' +
+      '<a href="https://www.openstreetmap.org/?mlat=' + d.lat + '&mlon=' + d.lng + '#map=10/' + d.lat + '/' + d.lng + '" target="_blank" rel="noopener noreferrer">Voir sur OpenStreetMap</a>' +
+      '</div></div></div></section>' +
       (related.length
         ? '<section class="section section--tint"><div class="container"><div class="detail-block"><h2>Circuits qui passent par ici</h2>' +
           '<div class="cards-grid">' + related.map(circuitCard).join('') + '</div></div></div></section>'
         : '') +
       ctaBand();
+
+    initDestinationMap(d);
   };
 
   // Icônes des thèmes (SVG simples, trait arrondi)

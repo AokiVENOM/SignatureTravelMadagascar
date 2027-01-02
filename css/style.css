@@ -480,6 +480,84 @@ a:hover .cover__img {
 .navbar__dropdown-link:hover { background: var(--stm-forest-50); }
 
 .navbar__actions { display: flex; align-items: center; gap: 0.5rem; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.navbar__searchwrap { position: relative; }
+.navbar__search,
+.navbar__burger {
+  padding: 0.6rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.navbar__search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.navbar__searchpanel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  width: min(390px, calc(100vw - 2rem));
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--stm-white);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lift);
+  color: var(--stm-ink);
+}
+.navbar__searchform { display: flex; gap: 0.4rem; }
+.navbar__searchinput {
+  width: 100%;
+  height: 42px;
+  border: 1px solid var(--stm-forest-200);
+  border-radius: var(--radius-pill);
+  padding: 0 0.9rem;
+  background: var(--stm-white);
+  color: var(--stm-ink);
+  font: inherit;
+}
+.navbar__searchsubmit {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--stm-forest-900);
+  color: var(--stm-white);
+  cursor: pointer;
+}
+.navbar__searchresults {
+  max-height: 330px;
+  overflow-y: auto;
+  margin-top: 0.65rem;
+}
+.navbar__searchresults > p { margin: 0.5rem 0.25rem; color: var(--stm-ink-soft); font-size: 0.9rem; }
+.navbar__searchresult {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+}
+.navbar__searchresult:hover { background: var(--stm-forest-50); }
+.navbar__searchresult span { color: var(--stm-gold-700, #946a10); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+.navbar__searchresult strong { font-size: 0.92rem; }
 .navbar__lang {
   padding: 0.35rem 0.7rem;
   border-radius: var(--radius-pill);
@@ -493,13 +571,8 @@ a:hover .cover__img {
 
 .navbar__burger {
   display: none;
-  color: inherit;
   flex-direction: column;
   gap: 4px;
-  padding: 0.6rem;
-  background: none;
-  border: 0;
-  cursor: pointer;
 }
 .navbar__burger span {
   width: 20px;
@@ -531,6 +604,31 @@ a:hover .cover__img {
   }
   .navbar__links--open { display: flex; }
   .navbar__dropdown { position: static; box-shadow: none; background: var(--stm-forest-50); margin-top: 0.25rem; }
+}
+@media (max-width: 600px) {
+  body.search-open::before,
+  body.menu-open::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    background: rgba(12, 22, 18, 0.3);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+  }
+  .navbar { gap: 0.35rem; padding-inline: 0.65rem; }
+  .navbar__actions { gap: 0.25rem; }
+  .navbar__search svg { width: 20px; height: 20px; }
+  .navbar__searchpanel {
+    position: fixed;
+    top: calc(14px + var(--navbar-h) + 10px);
+    right: 0.75rem;
+    left: 0.75rem;
+    width: auto;
+    max-height: calc(100dvh - var(--navbar-h) - 2rem);
+    overflow-y: auto;
+  }
+  .navbar__searchinput { min-width: 0; font-size: 16px; }
 }
 
 /* --- components/layout/PageHeader.css --- */
@@ -811,6 +909,18 @@ a:hover .cover__img {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 1.5rem;
+}
+@media (max-width: 600px) {
+  .cards-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .cards-grid > * { min-width: 0; }
+  .destination__body,
+  .circuit__body { padding: 1rem; }
+  .circuit__meta { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .circuit__meta > div { min-width: 0; }
+  .circuit__meta dt { overflow-wrap: anywhere; }
 }
 
 .narrow {
@@ -1342,6 +1452,25 @@ textarea.input {
 }
 
 /* --- Carte des destinations --- */
+.destination-map {
+  width: 100%;
+  height: 420px;
+  border-radius: var(--radius-lg, 24px);
+  overflow: hidden;
+  background: var(--stm-cream);
+  box-shadow: var(--shadow-lift);
+}
+.destination-map__links {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+.destination-map__links a {
+  color: var(--stm-forest-900);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .map-explorer {
   position: relative;
   z-index: 0; /* garde la carte sous la navbar fixe */
