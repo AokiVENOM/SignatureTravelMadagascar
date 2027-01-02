@@ -7,6 +7,7 @@
   var STM = window.STM;
   var site = STM.site;
   var API = window.STM_API;
+  var LANG = window.STM_LANG || 'fr';
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   /* ------------------------------------------------------------------ */
@@ -171,6 +172,24 @@
     { label: 'Contact', href: 'contact.html' },
   ];
 
+  // Menu de langue (FR / EN / 中文) : la liste vient de js/i18n.js
+  function langList() {
+    var l = window.STM_I18N && window.STM_I18N.langs;
+    return l && l.length ? l : [{ code: 'fr', label: 'Français', short: 'FR', switchTo: 'Changer de langue' }];
+  }
+  function langMenuHtml() {
+    var all = langList();
+    var cur = all.filter(function (l) { return l.code === LANG; })[0] || all[0];
+    return '<div class="navbar__langwrap">' +
+      '<button type="button" class="navbar__lang" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(cur.switchTo + ' : ' + cur.label) + '" data-lang>' + esc(cur.short) + '</button>' +
+      '<ul class="navbar__langmenu" data-langmenu hidden>' +
+      all.map(function (l) {
+        return '<li><button type="button" class="navbar__langitem" data-set-lang="' + l.code + '" lang="' + l.htmlLang + '"' +
+          (l.code === LANG ? ' aria-current="true"' : '') + '>' + esc(l.label) + '</button></li>';
+      }).join('') +
+      '</ul></div>';
+  }
+
   function renderNavbar() {
     var page = currentPage();
     var items = NAV_LINKS.map(function (item) {
@@ -199,7 +218,7 @@
       '<span class="navbar__logo-text"><strong>Signature Travel</strong><small>Madagascar</small></span></a>' +
       '<ul class="navbar__links">' + items + '</ul>' +
       '<div class="navbar__actions">' +
-      '<button type="button" class="navbar__lang" aria-label="Langue : FR. Cliquer pour changer" data-lang>FR</button>' +
+      langMenuHtml() +
       button({ href: 'devis.html', variant: 'accent', size: 'sm', className: 'navbar__cta', label: 'Demander un devis' }) +
       '<button type="button" class="navbar__burger" aria-expanded="false" aria-label="Ouvrir le menu" data-burger><span></span><span></span><span></span></button>' +
       '</div></nav></header>';
@@ -238,12 +257,25 @@
       if (e.key === 'Escape') { setDropdown(false); setMenu(false); }
     });
 
-    // Le sélecteur FR / EN change seulement l'étiquette pour l'instant : les textes ne sont pas traduits
-    lang.addEventListener('click', function () {
-      var next = lang.textContent === 'FR' ? 'EN' : 'FR';
-      lang.textContent = next;
-      lang.setAttribute('aria-label', 'Langue : ' + next + '. Cliquer pour changer');
+    // Sélecteur de langue : mémorise la langue et recharge la page (traduction dans js/i18n.js)
+    var langMenu = $('[data-langmenu]');
+    function setLangMenu(open) {
+      langMenu.hidden = !open;
+      lang.setAttribute('aria-expanded', String(open));
+    }
+    lang.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setLangMenu(langMenu.hidden);
     });
+    langMenu.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-set-lang]');
+      if (!b) return;
+      var code = b.getAttribute('data-set-lang');
+      if (code === LANG) { setLangMenu(false); return; }
+      window.STM_I18N.setLang(code);
+    });
+    document.addEventListener('click', function (e) { if (!langMenu.contains(e.target) && e.target !== lang) setLangMenu(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setLangMenu(false); });
   }
 
   function renderFooter() {
@@ -306,7 +338,7 @@
         function step(now) {
           var t = Math.min((now - start) / duration, 1);
           var eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
-          el.textContent = Math.round(target * eased).toLocaleString('fr-FR');
+          el.textContent = Math.round(target * eased).toLocaleString(window.STM_LOCALE || 'fr-FR');
           if (t < 1) requestAnimationFrame(step);
         }
         requestAnimationFrame(step);
@@ -375,6 +407,8 @@
     list.innerHTML = STM.regions.map(function (r) {
       return '<li><button type="button" data-region="' + esc(r.id) + '">' + esc(r.name) + '</button></li>';
     }).join('');
+
+    addScrollHint(list, { dark: true });
 
     loadLeaflet(function () {
       var L = window.L;
@@ -524,6 +558,39 @@
     plage: '<path d="M3 13a9 9 0 0 1 18 0z"/><path d="M12 13v8M9 21h6"/>',
   };
 
+  // Indice de défilement horizontal : flèches cliquables + dégradé sur le bord.
+  // Les flèches n'apparaissent que si la rangée dépasse de l'écran (donc surtout sur mobile).
+  function addScrollHint(el, opts) {
+    opts = opts || {};
+    var wrap = document.createElement('div');
+    wrap.className = 'scroll-hint' + (opts.dark ? ' scroll-hint--dark' : '') + (opts.top ? ' scroll-hint--top' : '');
+    el.parentNode.insertBefore(wrap, el);
+    wrap.appendChild(el);
+    var arrow = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+    wrap.insertAdjacentHTML('beforeend',
+      '<button type="button" class="scroll-hint__btn scroll-hint__btn--prev" aria-label="Voir les éléments précédents" hidden>' + arrow + '</button>' +
+      '<button type="button" class="scroll-hint__btn scroll-hint__btn--next" aria-label="Voir la suite" hidden>' + arrow + '</button>');
+    var prev = $('.scroll-hint__btn--prev', wrap);
+    var next = $('.scroll-hint__btn--next', wrap);
+
+    function update() {
+      var canScroll = el.scrollWidth > el.clientWidth + 2;
+      var atStart = el.scrollLeft <= 2;
+      var atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+      prev.hidden = !canScroll || atStart;
+      next.hidden = !canScroll || atEnd;
+      wrap.classList.toggle('has-left', !prev.hidden);
+      wrap.classList.toggle('has-right', !next.hidden);
+    }
+    function go(dir) { el.scrollBy({ left: dir * el.clientWidth * 0.7, behavior: 'smooth' }); }
+    prev.addEventListener('click', function () { go(-1); });
+    next.addEventListener('click', function () { go(1); });
+    el.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+    setTimeout(update, 300); // après le chargement des polices
+  }
+
   pages.circuits = function () {
     var filters = $('#circuit-filters');
     var list = $('#circuits-list');
@@ -542,6 +609,7 @@
         '<span class="theme__icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         THEME_ICONS[t.id] + '</svg></span><span class="theme__label">' + esc(t.label) + '</span></button>';
     }).join('');
+    addScrollHint(filters, { top: true });
     filters.addEventListener('click', function (e) {
       var b = e.target.closest('.theme');
       if (!b) return;
@@ -923,6 +991,7 @@
     renderFooter();
     var page = document.body.dataset.page;
     if (pages[page]) pages[page]();
+    window.STM_I18N.init(); // traduit la page si la langue choisie n'est pas le français
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

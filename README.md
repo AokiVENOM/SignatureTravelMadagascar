@@ -18,6 +18,9 @@ circuit.html?id=...         (fiche circuit, remplie par JavaScript)
 css/style.css               (toute la mise en forme, variables --stm-* en haut du fichier)
 js/data.js                  (TON CONTENU : infos du site, destinations, circuits, FAQ, articles, galerie)
 js/api.js                   (adresse de l'API Symfony et envoi des formulaires)
+js/i18n.js                  (moteur de traduction FR / EN / 中文 + menu de langue)
+js/lang-en.js               (pack anglais : textes français -> anglais)
+js/lang-zh.js               (pack chinois : textes anglais -> chinois)
 js/app.js                   (navbar, footer, filtres, formulaire de devis en 4 étapes, contact, galerie...)
 images/                     (logo, favicon, illustration du hero)
 ```
@@ -47,5 +50,6 @@ Envoie tout le dossier sur l'hébergement (dossier `public_html` ou équivalent)
 ## À savoir
 
 - La navbar et le footer sont ajoutés par `js/app.js` : si tu les modifies, c'est dans ce fichier (fonctions `renderNavbar` et `renderFooter`).
-- Le bouton FR / EN ne change que son étiquette : les textes ne sont pas encore traduits.
+- Le menu de langue (FR / EN / 中文) traduit tout le site, sans API externe (choix mémorisé dans le navigateur ; `?lang=fr|en|zh` force une langue). Le français reste la langue d'écriture. Quand tu modifies un texte dans `data.js` ou une page : mets à jour sa traduction anglaise dans `js/lang-en.js`, puis sa traduction chinoise dans `js/lang-zh.js` (le chinois est écrit en face du texte ANGLAIS). Un texte sans traduction reste en français.
+- Ajouter une langue : créer `js/lang-xx.js` sur le modèle de `lang-zh.js`, la déclarer dans `LANGS` (`js/i18n.js`) et la charger avant `i18n.js` dans les pages (et dans la liste des scripts si tu régénères les pages).
 - Les fiches destination et circuit sont générées par JavaScript : pour un meilleur référencement Google à long terme, on pourra plus tard générer des pages HTML dédiées (ou passer par le backend).

@@ -8,9 +8,9 @@ const site = {
   name: 'Signature Travel Madagascar',
   shortName: 'STM',
   tagline: 'Your world, our expertise',
-  address: 'Antananarivo, Madagascar',
-  phone: '+261 34 64 671 05',
-  email: 'SignatureTravelMadagascar@gmail.com',
+  address: 'Lot VQ 5ter D, Mandroseza, Antananarivo',
+  phone: '+261389411598, +41768377824', //a acheter et a personaliser
+  email: 'STM@gmail.com',
   whatsapp: 'https://wa.me/261346467105',
   socials: [
     { label: 'Facebook', href: 'https://facebook.com' },
