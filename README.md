@@ -53,3 +53,9 @@ Envoie tout le dossier sur l'hébergement (dossier `public_html` ou équivalent)
 - Le menu de langue (FR / EN / 中文) traduit tout le site, sans API externe (choix mémorisé dans le navigateur ; `?lang=fr|en|zh` force une langue). Le français reste la langue d'écriture. Quand tu modifies un texte dans `data.js` ou une page : mets à jour sa traduction anglaise dans `js/lang-en.js`, puis sa traduction chinoise dans `js/lang-zh.js` (le chinois est écrit en face du texte ANGLAIS). Un texte sans traduction reste en français.
 - Ajouter une langue : créer `js/lang-xx.js` sur le modèle de `lang-zh.js`, la déclarer dans `LANGS` (`js/i18n.js`) et la charger avant `i18n.js` dans les pages (et dans la liste des scripts si tu régénères les pages).
 - Les fiches destination et circuit sont générées par JavaScript : pour un meilleur référencement Google à long terme, on pourra plus tard générer des pages HTML dédiées (ou passer par le backend).
+
+## Assistant IA Signature AI (OpenAI)
+
+Le site intègre maintenant une fenêtre de chat flottante sur toutes les pages. Pour activer les réponses IA, déployez le backend sécurisé Cloudflare Worker décrit dans `backend/cloudflare-worker/README.md`, puis remplacez `ENDPOINT` dans `js/signature-ai.js` par l'URL réelle du Worker (`https://...workers.dev/chat`).
+
+**Important :** ne placez jamais la clé OpenAI dans les fichiers du site. Les appels API sont facturés séparément de l'abonnement ChatGPT. Avant une mise en production publique, configurez une limite de débit Cloudflare et un budget/une alerte de dépenses OpenAI.
