@@ -803,12 +803,12 @@ const posts = [
 
 // Galerie : renseigne `src` (ex : '/images/gallery/baobabs.jpg') quand tu as tes photos
 const gallery = [
-  { id: 1, caption: 'Avenue des Baobabs', tone: 'sunset', ratio: '4/5', src: '' },
-  { id: 2, caption: 'Tsingy de Bemaraha', tone: 'stone', ratio: '1/1', src: '' },
-  { id: 3, caption: "Massif de l'Isalo", tone: 'canyon', ratio: '4/3', src: '' },
-  { id: 4, caption: 'Andasibe', tone: 'rainforest', ratio: '3/4', src: '' },
-  { id: 5, caption: 'Nosy Be', tone: 'ocean', ratio: '4/3', src: '' },
-  { id: 6, caption: 'Hauts-Plateaux', tone: 'highland', ratio: '1/1', src: '' },
+  { id: 1, caption: 'Avenue des Baobabs', tone: 'sunset', ratio: '4/5', src: 'images/DestinationMada/Morondava&AvenueDesBaobabs.jpg' },
+  { id: 2, caption: 'Tsingy de Bemaraha', tone: 'stone', ratio: '1/1', src: 'images/DestinationMada/TsingyDeBemaraha.jpg' },
+  { id: 3, caption: "Massif de l'Isalo", tone: 'canyon', ratio: '4/3', src: 'images/DestinationMada/Isalo&GrandSud.jpg' },
+  { id: 4, caption: 'Andasibe', tone: 'rainforest', ratio: '3/4', src: 'images/DestinationMada/Andasibe-Mantadia.jpg' },
+  { id: 5, caption: 'Nosy Be', tone: 'ocean', ratio: '4/3', src: 'images/DestinationMada/NosyBe&IleDuNord.jpg' },
+  { id: 6, caption: 'Hauts-Plateaux', tone: 'highland', ratio: '1/1', src: 'images/DestinationMada/Antananarivo&Haut-plateaux.jpg' },
 ]
 
 window.STM = { site, destinations, getDestination, destinationsFaq, regions, themes, categories, circuits, getCircuit, circuitsForDestination, practicalInfo, quickFaq, values, howItWorks, posts, gallery };
